@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 // Set up host-service stubs before importing lib/index.js (ESM resolves imports
 // statically, so the plugin must be imported dynamically after this step).
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const stubDir = join(root, 'test', 'stubs', 'node_modules')
+const stubDir = join(root, 'test', 'stubs', 'packages')
 const targetDir = join(root, 'node_modules')
 if (!existsSync(targetDir)) cpSync(stubDir, targetDir, { recursive: true })
 const { apply } = await import('../lib/index.js')
