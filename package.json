@@ -1,6 +1,6 @@
 {
   "name": "dsh-codegraph-cli",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "DSH plugin that bridges the LOCAL codegraph CLI (no bundled CodeGraph), preserves the original dsh-codegraph tool surface / system-prompt guidance / front-load hook, and adds CLI update detection with one-click upgrade.",
   "keywords": [
     "dsh",
@@ -24,11 +24,11 @@
     "README.md"
   ],
   "engines": {
-    "dsh": ">=0.0.1-rc.1 <0.4.0-0"
+    "dsh": ">=0.0.1-rc.1 <0.5.0-0"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-llm": ">=0.0.1-rc.1 <0.1.0 || >=0.1.0-rc.1 <0.4.0-0",
-    "@deepseek-ai/dsh-tools": ">=0.0.1-rc.1 <0.1.0 || >=0.1.0-rc.1 <0.4.0-0",
+    "@deepseek-ai/dsh-llm": ">=0.0.1-rc.1 <0.1.0 || >=0.1.0-rc.1 <0.5.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.0.1-rc.1 <0.1.0 || >=0.1.0-rc.1 <0.5.0-0",
     "@deepseek-ai/schemastery": ">=3.0.0 <4.0.0"
   },
   "dsh": {

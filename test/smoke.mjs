@@ -87,7 +87,8 @@ const exec = { signal: new AbortController().signal, agent: { session: { header:
   ])
   assert.equal(sections.length, 1)
   assert.equal(sections[0].order, 98)
-  console.log('PASS 1: core surface registers 4 original tools + 2 CLI tools, guide at order 98')
+  assert.ok(registered.every((t) => t.host === 'independent'))
+  console.log('PASS 1: core surface registers 4 original tools + 2 CLI tools, guide at order 98, host=independent')
 }
 
 // 2. Full surface keeps all 13 original tools + 2 CLI tools.
@@ -146,6 +147,29 @@ const exec = { signal: new AbortController().signal, agent: { session: { header:
   assert.equal(res.method, 'codegraph upgrade')
   assert.ok(intercepted.some((line) => line.startsWith('upgrade ')))
   console.log('PASS 5: one-click update invoked codegraph upgrade and returned structured result')
+}
+
+// 6. DSH 0.4.x shell fallback uses shell.execute(spec) rather than shell.run.
+{
+  registered.length = 0
+  sections.length = 0
+  let called = 0
+  const shell04 = {
+    resolve: ({ command }) => ({ command }),
+    execute: async () => { called++; return { exitCode: 0, stdout: { text: '1.6.7' }, stderr: { text: '' } } }
+  }
+  const ctx = {
+    tools: { register(def) { registered.push(def) } },
+    systemPrompt: { section() {} },
+    on() {},
+    get(key) { return key === 'shell' ? shell04 : undefined }
+  }
+  apply(ctx, { checkUpdates: false })
+  const statusTool = registered.find((t) => t.name === 'codegraph_cli_status')
+  const info = JSON.parse(await statusTool.execute({ force: true }, exec))
+  assert.equal(info.currentVersion, '1.6.7')
+  assert.ok(called > 0)
+  console.log('PASS 6: DSH 0.4.x shell.execute fallback works')
 }
 
 console.log('ALL SMOKE TESTS PASSED')

@@ -5,6 +5,8 @@
 
 一个 DeepSeek Harness (DSH) 插件：**不内置 CodeGraph、不依赖 `@colbymchenry/codegraph` 包**，只调用本机 PATH 上的 `codegraph` CLI；完整保留原 `dsh-codegraph` 的调用逻辑，并新增 CLI 版本检测与一键更新。
 
+兼容 DSH 0.1.x – 0.4.x（含 `0.4.0-rc.1`）；所有工具声明 `host: 'independent'`，在执行主机模式下仍作用于本机 CLI。
+
 ## 设计边界
 
 | 项 | 说明 |
