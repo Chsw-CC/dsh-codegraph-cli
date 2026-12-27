@@ -66,11 +66,20 @@ function wrap(cp) {
 }
 
 function makeCtx(sub) {
+  const routes = new Map()
   return {
     tools: { register(def) { registered.push(def) } },
     systemPrompt: { section(s) { sections.push(s) } },
+    effect(fn) { fn() },
+    get(key) {
+      if (key === 'subprocess') return sub
+      if (key === 'webServer') return {
+        register(route) { routes.set(route.path, route.handler) }
+      }
+      return undefined
+    },
+    routes,
     on() {},
-    get(key) { return key === 'subprocess' ? sub : undefined }
   }
 }
 
@@ -170,6 +179,31 @@ const exec = { signal: new AbortController().signal, agent: { session: { header:
   assert.equal(info.currentVersion, '1.6.7')
   assert.ok(called > 0)
   console.log('PASS 6: DSH 0.4.x shell.execute fallback works')
+}
+
+// 7. Web panel HTTP API: status/install/update/uninstall routes are registered.
+{
+  registered.length = 0
+  sections.length = 0
+  const ctx = makeCtx(makeSubprocess())
+  apply(ctx, { checkUpdates: false })
+  for (const path of ['/status', '/install', '/update', '/uninstall']) {
+    assert.ok(ctx.routes.has('/api/dsh-codegraph-cli' + path), 'missing route ' + path)
+  }
+  let body = ''
+  const res = {
+    statusCode: 0,
+    setHeader() {},
+    end(chunk) { body += chunk }
+  }
+  await ctx.routes.get('/api/dsh-codegraph-cli/status')({ url: '/api/dsh-codegraph-cli/status?force=1', method: 'GET' }, res)
+  const data = JSON.parse(body)
+  assert.equal(data.ok, true)
+  assert.equal(data.bundled, false)
+  assert.equal(data.package, '@colbymchenry/codegraph')
+  assert.match(data.currentVersion, /^\d+\.\d+\.\d+/)
+  assert.ok(data.commands.install.includes('@colbymchenry/codegraph'))
+  console.log('PASS 7: web panel API routes registered and /status responds with real CLI state')
 }
 
 console.log('ALL SMOKE TESTS PASSED')

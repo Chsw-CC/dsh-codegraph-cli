@@ -1,6 +1,6 @@
 {
   "name": "dsh-codegraph-cli",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "DSH plugin that bridges the LOCAL codegraph CLI (no bundled CodeGraph), preserves the original dsh-codegraph tool surface / system-prompt guidance / front-load hook, and adds CLI update detection with one-click upgrade.",
   "keywords": [
     "dsh",
@@ -16,10 +16,12 @@
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
+    "./client": "./client.js",
     "./package.json": "./package.json"
   },
   "files": [
     "lib",
+    "client.js",
     "cordis.patch.yml",
     "README.md"
   ],
@@ -34,6 +36,10 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": ["slots"]
     }
   },
   "repository": {

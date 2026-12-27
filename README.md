@@ -7,6 +7,21 @@
 
 兼容 DSH 0.1.x – 0.4.x（含 `0.4.0-rc.1`）；所有工具声明 `host: 'independent'`，在执行主机模式下仍作用于本机 CLI。
 
+## Web 管理面板
+
+插件附带浏览器半区（`client.js`）：左侧栏新增「CodeGraph CLI」入口，主区面板可查看安装状态、当前/最新版本与可执行文件路径，并直接**安装、检查更新、一键升级、强制重装、卸载**本机 CodeGraph CLI（升级方式可选 `auto` / `cli` / `npm`）。
+
+面板通过宿主 HTTP API 操作，与模型工具共用同一套 CLI 逻辑：
+
+| 端点 | 用途 |
+| --- | --- |
+| `GET /api/dsh-codegraph-cli/status` | 当前状态与更新检测（`?force=1` 强制刷新） |
+| `POST /api/dsh-codegraph-cli/install` | 安装 CLI（`npm i -g @colbymchenry/codegraph@latest`） |
+| `POST /api/dsh-codegraph-cli/update` | 一键升级 / 强制重装（`{ force, method }`） |
+| `POST /api/dsh-codegraph-cli/uninstall` | 卸载 CLI（需 `{ confirm: true }`） |
+
+安装后重启 DSH 或刷新 Web 页面即可看到面板入口。
+
 ## 设计边界
 
 | 项 | 说明 |
