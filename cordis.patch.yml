@@ -1,0 +1,8 @@
+# dsh-codegraph-cli bundle patch
+#
+# Inserts the node half (lib/index.js) into the host cordis composition.
+# No browser/client half. CodeGraph itself is NOT bundled — the plugin calls
+# the local `codegraph` executable on PATH.
+- insert:
+    - id: dsh-codegraph-cli
+      name: dsh-codegraph-cli

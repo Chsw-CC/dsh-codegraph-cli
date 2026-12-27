@@ -1,0 +1,47 @@
+{
+  "name": "dsh-codegraph-cli",
+  "version": "0.1.0",
+  "description": "DSH plugin that bridges the LOCAL codegraph CLI (no bundled CodeGraph), preserves the original dsh-codegraph tool surface / system-prompt guidance / front-load hook, and adds CLI update detection with one-click upgrade.",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "codegraph",
+    "code-graph",
+    "cli-bridge",
+    "auto-update"
+  ],
+  "author": "Chsw-CC",
+  "license": "MIT",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "engines": {
+    "dsh": ">=0.0.1-rc.1 <0.4.0-0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-llm": ">=0.0.1-rc.1 <0.1.0 || >=0.1.0-rc.1 <0.4.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.0.1-rc.1 <0.1.0 || >=0.1.0-rc.1 <0.4.0-0",
+    "@deepseek-ai/schemastery": ">=3.0.0 <4.0.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Chsw-CC/dsh-codegraph-cli.git"
+  },
+  "homepage": "https://github.com/Chsw-CC/dsh-codegraph-cli#readme",
+  "bugs": {
+    "url": "https://github.com/Chsw-CC/dsh-codegraph-cli/issues"
+  }
+}
