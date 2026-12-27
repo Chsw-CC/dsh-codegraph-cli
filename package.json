@@ -1,6 +1,6 @@
 {
   "name": "dsh-codegraph-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "DSH plugin that bridges the LOCAL codegraph CLI (no bundled CodeGraph), preserves the original dsh-codegraph tool surface / system-prompt guidance / front-load hook, and adds CLI update detection with one-click upgrade.",
   "keywords": [
     "dsh",
