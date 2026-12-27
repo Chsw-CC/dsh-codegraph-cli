@@ -181,7 +181,48 @@ const exec = { signal: new AbortController().signal, agent: { session: { header:
   console.log('PASS 6: DSH 0.4.x shell.execute fallback works')
 }
 
-// 7. Web panel HTTP API: status/install/update/uninstall routes are registered.
+// 7. Web panel HTTP API: routes register through a LATE-MOUNTED webServer via
+// ctx.inject(['webServer'], …) — the Desktop mount order that broke the panel.
+{
+  registered.length = 0
+  sections.length = 0
+  const routes = new Map()
+  const makeWeb = () => ({ register(route) { routes.set(route.path, route.handler) } })
+  let injected = null
+  const ctx = {
+    tools: { register(def) { registered.push(def) } },
+    systemPrompt: { section() {} },
+    on() {},
+    get(key) { return key === 'subprocess' ? makeSubprocess() : undefined },
+    inject(deps, cb) {
+      injected = deps
+      // Simulate the Desktop reality: webServer is NOT mounted in the plugin's
+      // own ctx; the nested inject receives a sub-context where it exists.
+      cb({ webServer: makeWeb(), effect(fn) { fn() } })
+    }
+  }
+  apply(ctx, { checkUpdates: false })
+  assert.deepEqual(injected, ['webServer'])
+  for (const path of ['/status', '/install', '/update', '/uninstall']) {
+    assert.ok(routes.has('/api/dsh-codegraph-cli' + path), 'missing route ' + path)
+  }
+  let body = ''
+  const res = {
+    statusCode: 0,
+    setHeader() {},
+    end(chunk) { body += chunk }
+  }
+  await routes.get('/api/dsh-codegraph-cli/status')({ url: '/api/dsh-codegraph-cli/status?force=1', method: 'GET' }, res)
+  const data = JSON.parse(body)
+  assert.equal(data.ok, true)
+  assert.equal(data.bundled, false)
+  assert.equal(data.package, '@colbymchenry/codegraph')
+  assert.match(data.currentVersion, /^\d+\.\d+\.\d+/)
+  assert.ok(data.commands.install.includes('@colbymchenry/codegraph'))
+  console.log('PASS 7: web panel API routes registered via nested ctx.inject and /status answers')
+}
+
+// 7b. Fallback: a host without ctx.inject still registers via ctx.get.
 {
   registered.length = 0
   sections.length = 0
@@ -190,20 +231,7 @@ const exec = { signal: new AbortController().signal, agent: { session: { header:
   for (const path of ['/status', '/install', '/update', '/uninstall']) {
     assert.ok(ctx.routes.has('/api/dsh-codegraph-cli' + path), 'missing route ' + path)
   }
-  let body = ''
-  const res = {
-    statusCode: 0,
-    setHeader() {},
-    end(chunk) { body += chunk }
-  }
-  await ctx.routes.get('/api/dsh-codegraph-cli/status')({ url: '/api/dsh-codegraph-cli/status?force=1', method: 'GET' }, res)
-  const data = JSON.parse(body)
-  assert.equal(data.ok, true)
-  assert.equal(data.bundled, false)
-  assert.equal(data.package, '@colbymchenry/codegraph')
-  assert.match(data.currentVersion, /^\d+\.\d+\.\d+/)
-  assert.ok(data.commands.install.includes('@colbymchenry/codegraph'))
-  console.log('PASS 7: web panel API routes registered and /status responds with real CLI state')
+  console.log('PASS 7b: ctx.get fallback still registers panel routes')
 }
 
 console.log('ALL SMOKE TESTS PASSED')

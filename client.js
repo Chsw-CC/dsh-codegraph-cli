@@ -208,12 +208,12 @@ window.__ModuleLoader__.load({
           loading && !status
             ? h('div', { className: 'dsh-cgcl-sub' }, T.loading)
             : h('div', { className: 'dsh-cgcl-grid' },
-              h(Field, { label: T.installStatus, value: installed ? T.installed : T.notInstalled, tone: installed ? 'dsh-cgcl-ok' : 'dsh-cgcl-err' }),
+              h(Field, { label: T.installStatus, value: status ? (installed ? T.installed : T.notInstalled) : T.unknown, tone: status ? (installed ? 'dsh-cgcl-ok' : 'dsh-cgcl-err') : 'dsh-cgcl-err' }),
               h(Field, { label: 'CLI', value: `${T.current}: ${status && status.currentVersion ? 'v' + status.currentVersion : T.unknown} · ${T.latest}: ${status && status.latestVersion ? 'v' + status.latestVersion : T.unknown}` }),
               h(Field, {
                 label: T.updateStatus,
-                value: !installed ? T.notInstalled : updateAvailable ? T.available : T.upToDate,
-                tone: updateAvailable ? 'dsh-cgcl-warn' : installed ? 'dsh-cgcl-ok' : 'dsh-cgcl-err'
+                value: !status ? T.unknown : !installed ? T.notInstalled : updateAvailable ? T.available : T.upToDate,
+                tone: !status ? 'dsh-cgcl-err' : updateAvailable ? 'dsh-cgcl-warn' : installed ? 'dsh-cgcl-ok' : 'dsh-cgcl-err'
               }),
               h(Field, { label: T.executable, value: status && status.executable }),
               h(Field, { label: T.source, value: status && status.source }),
